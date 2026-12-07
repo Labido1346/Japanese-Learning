@@ -789,8 +789,7 @@
 
     // ==================== IMPORT / EXPORT / BANK MANAGEMENT ====================
     function parseLinesToWords(rawText) {
-      const lines = rawText.split(/?
-/).map(l => l.trim()).filter(Boolean);
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const parsed = [];
 
       for (const line of lines) {
@@ -798,7 +797,7 @@
         if (/^(漢字|日文|單字|kanji)/i.test(line)) continue;
 
         // Support comma, Chinese comma, or tab delimiters
-        const parts = line.split(/[	,，]/).map(p => p.trim());
+        const parts = line.split(/[\t,，]/).map(p => p.trim());
         if (parts.length >= 3 && parts[0] && parts[1] && parts[2]) {
           parsed.push({
             id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
@@ -931,8 +930,7 @@
           ? `${w.kanji},${w.kana},${w.meaning},${w.sentence},${w.translation || ''}`
           : `${w.kanji},${w.kana},${w.meaning}`
       );
-      const blob = new Blob([lines.join('
-')], { type: 'text/plain;charset=utf-8' });
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
