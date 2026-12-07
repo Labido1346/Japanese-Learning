@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日文單字三模式特訓網站｜句型挖空・中日對照・清濁音辨識</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Noto Sans JP"', 'system-ui', 'sans-serif'],
+            jp: ['"Noto Sans JP"', '"Hiragino Kaku Gothic ProN"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif; }
+    .font-jp { font-family: 'Noto Sans JP', sans-serif; }
+    .blank-slot {
+      display: inline-block;
+      min-width: 5.5rem;
+      border-bottom: 3px solid #6366f1;
+      text-align: center;
+      padding: 0 0.5rem;
+      margin: 0 0.25rem;
+      font-weight: 700;
+      color: #818cf8;
+    }
+    .dark .blank-slot { border-color: #818cf8; color: #a5b4fc; }
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-jp font-black text-lg shadow-sm">あ</span>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">日文單字三模式特訓</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">純假名選項・清濁音辨識・句型挖空</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="tab-quiz" onclick="switchTab('quiz')" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white shadow-sm transition">
+          測驗特訓
+        </button>
+        <button id="tab-bank" onclick="switchTab('bank')" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+          題庫管理
+          <span id="badge-total" class="px-1.5 py-0.5 text-xs rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 font-bold">0</span>
+        </button>
+        <button onclick="toggleTheme()" title="切換深淺色主題" class="p-2 rounded-lg bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+          <span id="theme-icon">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-4xl mx-auto px-4 py-6">
+
+    <!-- ==================== QUIZ SECTION ==================== -->
+    <section id="section-quiz" class="space-y-5">
+      
+      <!-- Stats & Scope Filter Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-4 text-sm">
+          <div>題庫總數：<strong id="stat-total" class="text-indigo-600 dark:text-indigo-400">0</strong></div>
+          <div>已練題數：<strong id="stat-answered">0</strong></div>
+          <div>正確率：<strong id="stat-accuracy" class="text-emerald-600 dark:text-emerald-400">--%</strong></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="scope-all" onclick="setScope('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">
+            全部題庫隨機
+          </button>
+          <button id="scope-wrong" onclick="setScope('wrong')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-rose-500/20 transition flex items-center gap-1.5">
+            錯題本特訓
+            <span id="badge-wrong" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[11px]">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3-Mode Selector Tabs -->
+      <div class="grid grid-cols-3 gap-2 bg-slate-200/70 dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <button id="mode-cloze" onclick="setQuizMode('cloze')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm">
+          <span>📝</span><span>句型挖空</span>
+        </button>
+        <button id="mode-cn2jp" onclick="setQuizMode('cn2jp')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <span>🇹🇼→🇯🇵</span><span>中翻日</span>
+        </button>
+        <button id="mode-jp2cn" onclick="setQuizMode('jp2cn')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <span>🇯🇵→🇹🇼</span><span>日翻中</span>
+        </button>
+      </div>
+
+      <!-- Empty / No Cloze Warning State -->
+      <div id="quiz-empty-state" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-200 dark:border-slate-800 text-center space-y-4">
+        <div class="text-4xl">📚</div>
+        <h2 id="empty-title" class="text-lg font-bold">目前沒有可測驗的題目</h2>
+        <p id="empty-desc" class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+          請先前往「題庫管理」匯入你的單字清單，或切換其他測驗模式。
+        </p>
+        <div class="flex flex-wrap justify-center gap-2 pt-2">
+          <button onclick="switchTab('bank')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition">
+            前往匯入單字庫
+          </button>
+          <button id="btn-fallback-cn2jp" onclick="setQuizMode('cn2jp')" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">
+            切換至「中翻日」純單字測驗
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div id="quiz-card" class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 animate-pop">
+        
+        <!-- Card Header Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div class="flex items-center gap-2">
+            <span id="q-mode-tag" class="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
+              句型挖空・純假名選項
+            </span>
+            <span id="q-wrong-tag" class="hidden px-2 py-0.5 rounded-md text-xs font-bold bg-rose-500/15 text-rose-500">
+              錯題複習中
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Toggle Kanji visibility for JP->CN mode -->
+            <button id="btn-toggle-kanji" onclick="toggleJpDisplay()" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              顯示：純假名
+            </button>
+            <!-- Speech Rate Toggle -->
+            <button id="btn-rate" onclick="toggleSpeechRate()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              語速 1.0x
+            </button>
+            <!-- TTS Speak Question -->
+            <button id="btn-speak-q" onclick="speakCurrentQuestion()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/25 transition flex items-center gap-1">
+              <span>🔊</span><span>朗讀</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Prompt Area -->
+        <div class="py-3 text-center space-y-3">
+          <p id="q-instruction" class="text-xs font-medium text-slate-400">請選出填入括號內最合適的純假名讀音</p>
+          <div id="q-prompt" class="font-jp text-2xl sm:text-3xl font-bold leading-relaxed tracking-wide px-2">
+            <!-- Dynamic Prompt Content -->
+          </div>
+          <p id="q-subhint" class="text-sm text-slate-500 dark:text-slate-400"></p>
+        </div>
+
+        <!-- 4 Choices Grid -->
+        <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Dynamic Options -->
+        </div>
+
+        <!-- Post-Answer Explanation Panel -->
+        <div id="feedback-panel" class="hidden rounded-xl p-4 sm:p-5 border transition-all space-y-3 animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="fb-icon" class="text-xl">✅</span>
+              <span id="fb-status" class="font-bold text-base">答對了！</span>
+            </div>
+            <button onclick="speakAnswerWord()" class="px-3 py-1 rounded-lg text-xs font-bold bg-white/80 dark:bg-slate-800 shadow-sm hover:opacity-90 transition flex items-center gap-1">
+              <span>🔊</span><span>聽單字與例句發音</span>
+            </button>
+          </div>
+
+          <div class="bg-white/70 dark:bg-slate-950/60 rounded-lg p-3.5 space-y-1.5 text-sm">
+            <div class="flex flex-wrap items-baseline gap-2">
+              <span class="text-xs font-bold text-slate-400">正確單字：</span>
+              <span id="fb-kanji" class="font-jp text-lg font-black text-indigo-600 dark:text-indigo-400"></span>
+              <span id="fb-kana" class="font-jp text-sm font-bold text-slate-600 dark:text-slate-300"></span>
+              <span class="text-slate-400">—</span>
+              <span id="fb-meaning" class="font-bold"></span>
+            </div>
+            <div id="fb-sentence-box" class="pt-1.5 border-t border-slate-200/70 dark:border-slate-800 space-y-1">
+              <p id="fb-sentence" class="font-jp font-medium text-base"></p>
+              <p id="fb-translation" class="text-xs text-slate-500 dark:text-slate-400"></p>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button onclick="nextQuestion()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <span>下一題</span>
+              <span class="text-xs opacity-75">(Enter)</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <p class="text-center text-xs text-slate-400">
+        快捷鍵提示：按鍵盤 <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">1</kbd>～<kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">4</kbd> 快速作答，<kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">Enter</kbd> 進入下一題
+      </p>
+    </section>
+
+    <!-- ==================== VOCAB BANK SECTION ==================== -->
+    <section id="section-bank" class="hidden space-y-6">
+      
+      <!-- File Drop & Paste Importer -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold">匯入自訂單字題庫</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">支援 <strong>3 欄位純單字</strong>（漢字,純假名,中文）或 <strong>5 欄位句型挖空</strong>（漢字,純假名,中文,日文例句,中文翻譯）</p>
+          </div>
+          <button onclick="copyAiPrompt()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 hover:bg-amber-500/25 transition flex items-center gap-1.5">
+            <span>✨</span><span>複製 AI 造句 Prompt</span>
+          </button>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <label id="drop-zone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 rounded-xl p-6 cursor-pointer transition bg-slate-50/60 dark:bg-slate-950/40 text-center">
+          <span class="text-3xl mb-2">📂</span>
+          <span class="text-sm font-bold">點擊選擇檔案，或將 CSV / TXT 拖曳至此處</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 mt-1">支援 UTF-8 編碼之 CSV、TSV 或純文字檔，資料自動儲存在瀏覽器本機</span>
+          <input type="file" id="file-input" accept=".csv,.txt,.tsv" class="hidden" onchange="handleFileUpload(event)" />
+        </label>
+
+        <!-- Direct Textarea Paste -->
+        <div class="space-y-2.5">
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">
+            或直接貼上題庫內容（每行一筆，支援從 Excel / Google 試算表直接複製貼上）：
+          </label>
+          <textarea id="paste-area" rows="5" placeholder="範例 1（3 欄純單字）：&#10;通ります,とおります,通過&#10;発表会,はっぴょうかい,發表會&#10;&#10;範例 2（5 欄含句型挖空）：&#10;通ります,とおります,通過,このバスは駅の前を通ります。,這班公車會經過車站前面。" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 p-3 text-sm font-jp focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex items-center gap-4 text-xs font-semibold">
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="import-mode" value="append" checked class="accent-indigo-600" />
+                <span>追加至現有題庫</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="import-mode" value="replace" class="accent-indigo-600" />
+                <span>覆蓋現有題庫</span>
+              </label>
+            </div>
+            <button onclick="importFromTextarea()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-sm transition">
+              解析並匯入文字
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Add Single Word -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <h3 class="text-base font-bold">單筆快速新增單字</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="add-kanji" type="text" placeholder="漢字寫法（例：発表会）" class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm font-jp" />
+          <input id="add-kana" type="text" placeholder="純假名讀音（例：はっぴょうかい）" class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm font-jp" />
+          <input id="add-meaning" type="text" placeholder="中文釋義（例：發表會）" class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="add-sentence" type="text" placeholder="日文例句（選填，例：来週、大学の発表会があります。）" class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm font-jp" />
+          <input id="add-translation" type="text" placeholder="例句中文翻譯（選填，例：下週大學有發表會。）" class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end">
+          <button onclick="addSingleWord()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">
+            ＋ 加入題庫
+          </button>
+        </div>
+      </div>
+
+      <!-- Current Vocabulary List Management -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-bold">目前題庫清單（<span id="list-count">0</span> 筆）</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="loadSampleBank()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+              載入示範題庫
+            </button>
+            <button onclick="exportBankTxt()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/25 transition">
+              匯出備份 TXT
+            </button>
+            <button onclick="clearAllBank()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 transition">
+              清空全部
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-96 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-100 dark:bg-slate-800/80 sticky top-0 text-slate-600 dark:text-slate-300">
+              <tr>
+                <th class="py-2.5 px-3">日文 / 漢字</th>
+                <th class="py-2.5 px-3">純假名讀音</th>
+                <th class="py-2.5 px-3">中文意思</th>
+                <th class="py-2.5 px-3 hidden sm:table-cell">例句狀態</th>
+                <th class="py-2.5 px-3 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="vocab-table-body" class="divide-y divide-slate-200 dark:divide-slate-800">
+              <!-- Dynamic Rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-lg transition-all">
+  </div>
+
+  <script>
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEY_BANK = 'jp_vocab_trainer_bank_v3';
+    const STORAGE_KEY_WRONG = 'jp_vocab_trainer_wrong_v3';
+
+    let vocabBank = [];
+    let wrongIds = new Set();
+    let currentScope = 'all';      // 'all' | 'wrong'
+    let currentMode = 'cloze';     // 'cloze' | 'cn2jp' | 'jp2cn'
+    let showKanjiInJp2Cn = false;  // false = pure kana, true = kanji + kana
+    let speechRate = 1.0;
+
+    let currentQuestion = null;
+    let isAnswered = false;
+    let stats = { answered: 0, correct: 0 };
+
+    // Built-in Sample Data (covering both 5-column cloze and dakuten/handakuten targets)
+    const SAMPLE_WORDS = [
+      { id: 's1', kanji: '通ります', kana: 'とおります', meaning: '通過', sentence: 'このバスは駅の前を通ります。', translation: '這班公車會經過車站前面。' },
+      { id: 's2', kanji: '運びます', kana: 'はこびます', meaning: '運送、搬運', sentence: '重い荷物を部屋まで運びます。', translation: '把沉重的行李搬到房間裡。' },
+      { id: 's3', kanji: '見えます', kana: 'みえます', meaning: '看得見', sentence: '窓からきれいな海が見えます。', translation: '從窗戶可以看得見美麗的大海。' },
+      { id: 's4', kanji: '聞こえます', kana: 'きこえます', meaning: '聽得見', sentence: '隣からピアノの音が聞こえます。', translation: '從隔壁聽得見鋼琴的聲音。' },
+      { id: 's5', kanji: '不便', kana: 'ふべん', meaning: '不方便的', sentence: 'ここは駅が遠くて少し不便です。', translation: '這裡離車站很遠，有點不方便。' },
+      { id: 's6', kanji: '発表会', kana: 'はっぴょうかい', meaning: '發表會', sentence: '来週、大学の発表会があります。', translation: '下週大學有發表會。' },
+      { id: 's7', kanji: '鳴き声', kana: 'なきごえ', meaning: '鳴叫聲', sentence: '朝早くから鳥の鳴き声が聞こえます。', translation: '一大早就聽得見鳥的鳴叫聲。' },
+      { id: 's8', kanji: '屋上', kana: 'おくじょう', meaning: '頂樓', sentence: 'デパートの屋上で花火を見ました。', translation: '在百貨公司的頂樓看了煙火。' },
+      { id: 's9', kanji: '花火', kana: 'はなび', meaning: '煙火', sentence: '夏祭りで大きな花火を見ました。', translation: '在夏日祭典看了大型煙火。' },
+      { id: 's10', kanji: '泊まりで', kana: 'とまりで', meaning: '過夜', sentence: '週末は泊まりで温泉に行きます。', translation: '週末要去溫泉過夜旅行。' }
+    ];
+
+    function init() {
+      const savedBank = localStorage.getItem(STORAGE_KEY_BANK);
+      const savedWrong = localStorage.getItem(STORAGE_KEY_WRONG);
+      if (savedBank) {
+        try { vocabBank = JSON.parse(savedBank); } catch (e) { vocabBank = [...SAMPLE_WORDS]; }
+      } else {
+        vocabBank = [...SAMPLE_WORDS];
+        saveBank();
+      }
+      if (savedWrong) {
+        try { wrongIds = new Set(JSON.parse(savedWrong)); } catch (e) { wrongIds = new Set(); }
+      }
+      updateStatsUI();
+      renderBankTable();
+      nextQuestion();
+    }
+
+    function saveBank() {
+      localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(vocabBank));
+      updateStatsUI();
+      renderBankTable();
+    }
+
+    function saveWrong() {
+      localStorage.setItem(STORAGE_KEY_WRONG, JSON.stringify([...wrongIds]));
+      updateStatsUI();
+    }
+
+    // ==================== DAKUTEN / HANDAKUTEN MUTATOR ====================
+    // Generates realistic phonetic distractors (清音 <-> 濁音 <-> 半濁音, 促音, 長音)
+    const KANA_GROUPS = [
+      ['か', 'が'], ['き', 'ぎ'], ['く', 'ぐ'], ['け', 'げ'], ['こ', 'ご'],
+      ['さ', 'ざ'], ['し', 'じ'], ['す', 'ず'], ['せ', 'ぜ'], ['そ', 'ぞ'],
+      ['た', 'だ'], ['ち', 'ぢ'], ['つ', 'づ'], ['て', 'で'], ['と', 'ど'],
+      ['は', 'ば', 'ぱ'], ['ひ', 'び', 'ぴ'], ['ふ', 'ぶ', 'ぷ'], ['へ', 'べ', 'ぺ'], ['ほ', 'ぼ', 'ぽ'],
+      ['カ', 'ガ'], ['キ', 'ギ'], ['ク', 'グ'], ['ケ', 'ゲ'], ['コ', 'ゴ'],
+      ['サ', 'ザ'], ['シ', 'ジ'], ['ス', 'ズ'], ['セ', 'ゼ'], ['ソ', 'ゾ'],
+      ['タ', 'ダ'], ['チ', 'ヂ'], ['ツ', 'ヅ'], ['テ', 'デ'], ['ト', 'ド'],
+      ['ハ', 'バ', 'パ'], ['ヒ', 'ビ', 'ピ'], ['フ', 'ブ', 'プ'], ['ヘ', 'ベ', 'ペ'], ['ホ', 'ボ', 'ポ']
+    ];
+
+    function generatePhoneticVariants(kana) {
+      const variants = new Set();
+      const chars = [...kana];
+
+      // 1. Mutate dakuten / handakuten on each eligible character
+      chars.forEach((ch, idx) => {
+        for (const group of KANA_GROUPS) {
+          if (group.includes(ch)) {
+            for (const alt of group) {
+              if (alt !== ch) {
+                const copy = [...chars];
+                copy[idx] = alt;
+                variants.add(copy.join(''));
+              }
+            }
+          }
+        }
+      });
+
+      // 2. Sokuon (っ) / Chouon (う/ー) subtle mutations
+      if (kana.includes('っ')) {
+        variants.add(kana.replace('っ', ''));
+      } else if (chars.length >= 3) {
+        const copy = [...chars];
+        copy.splice(1, 0, 'っ');
+        variants.add(copy.join(''));
+      }
+      if (kana.includes('う')) {
+        variants.add(kana.replace('う', ''));
+      }
+
+      variants.delete(kana);
+      return [...variants];
+    }
+
+    // ==================== QUESTION ENGINE ====================
+    function getEligiblePool() {
+      let pool = currentScope === 'wrong'
+        ? vocabBank.filter(w => wrongIds.has(w.id))
+        : [...vocabBank];
+
+      if (currentMode === 'cloze') {
+        pool = pool.filter(w => w.sentence && w.sentence.trim().length > 0);
+      }
+      return pool;
+    }
+
+    function nextQuestion() {
+      isAnswered = false;
+      document.getElementById('feedback-panel').classList.add('hidden');
+
+      const pool = getEligiblePool();
+      const emptyEl = document.getElementById('quiz-empty-state');
+      const cardEl = document.getElementById('quiz-card');
+
+      if (pool.length === 0) {
+        cardEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+
+        const titleEl = document.getElementById('empty-title');
+        const descEl = document.getElementById('empty-desc');
+        const fallbackBtn = document.getElementById('btn-fallback-cn2jp');
+
+        if (currentScope === 'wrong') {
+          titleEl.textContent = '太棒了！錯題本目前已經清空';
+          descEl.textContent = '你已經複習完所有答錯的單字，可以切換回「全部題庫隨機」繼續特訓。';
+          fallbackBtn.classList.add('hidden');
+        } else if (currentMode === 'cloze' && vocabBank.length > 0) {
+          titleEl.textContent = '目前題庫中的單字尚未包含「日文例句」';
+          descEl.textContent = '你匯入的是純單字格式，可直接切換至「中翻日」或「日翻中」開始測驗，或用 AI 造句工具補齊例句。';
+          fallbackBtn.classList.remove('hidden');
+        } else {
+          titleEl.textContent = '題庫目前是空的';
+          descEl.textContent = '請前往「題庫管理」匯入你的單字清單，或載入示範題庫。';
+          fallbackBtn.classList.add('hidden');
+        }
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      cardEl.classList.remove('hidden');
+
+      // Pick random target word (avoid repeating exact same word consecutively if pool > 1)
+      let candidates = pool;
+      if (pool.length > 1 && currentQuestion) {
+        candidates = pool.filter(w => w.id !== currentQuestion.word.id);
+      }
+      const target = candidates[Math.floor(Math.random() * candidates.length)];
+
+      // Build 4 options depending on mode
+      const options = buildOptions(target);
+      currentQuestion = { word: target, options };
+
+      renderQuestionUI();
+    }
+
+    function buildOptions(target) {
+      if (currentMode === 'jp2cn') {
+        // Options are Chinese meanings
+        const correctText = target.meaning;
+        const distractors = new Set();
+        const shuffledBank = [...vocabBank].sort(() => Math.random() - 0.5);
+        for (const item of shuffledBank) {
+          if (item.meaning !== correctText && distractors.size < 3) {
+            distractors.add(item.meaning);
+          }
+        }
+        const fallbacks = ['經過、通過', '確認、檢查', '準備、預備', '參加、出席', '說明、解釋'];
+        for (const fb of fallbacks) {
+          if (fb !== correctText && distractors.size < 3) distractors.add(fb);
+        }
+        return shuffleArray([
+          { text: correctText, isCorrect: true },
+          ...[...distractors].map(t => ({ text: t, isCorrect: false }))
+        ]);
+      } else {
+        // 'cloze' or 'cn2jp': Options MUST be pure kana + dakuten/handakuten traps
+        const correctKana = target.kana;
+        const distractors = new Set();
+
+        // Priority 1: Phonetic variants (清濁音 / 半濁音 / 促音)
+        const variants = shuffleArray(generatePhoneticVariants(correctKana));
+        for (const v of variants) {
+          if (distractors.size < 2) distractors.add(v);
+        }
+
+        // Priority 2: Other pure kana words from the user's bank
+        const shuffledBank = shuffleArray([...vocabBank]);
+        for (const item of shuffledBank) {
+          if (item.kana !== correctKana && distractors.size < 3) {
+            distractors.add(item.kana);
+          }
+        }
+
+        // Priority 3: Additional phonetic variants if bank is tiny
+        for (const v of variants) {
+          if (distractors.size < 3) distractors.add(v);
+        }
+
+        const fallbackKana = ['とおります', 'はこびます', 'みえます', 'きこえます', 'ふべんです'];
+        for (const fk of fallbackKana) {
+          if (fk !== correctKana && distractors.size < 3) distractors.add(fk);
+        }
+
+        return shuffleArray([
+          { text: correctKana, isCorrect: true },
+          ...[...distractors].map(t => ({ text: t, isCorrect: false }))
+        ]);
+      }
+    }
+
+    function renderQuestionUI() {
+      const { word, options } = currentQuestion;
+      const modeTag = document.getElementById('q-mode-tag');
+      const wrongTag = document.getElementById('q-wrong-tag');
+      const instEl = document.getElementById('q-instruction');
+      const promptEl = document.getElementById('q-prompt');
+      const subhintEl = document.getElementById('q-subhint');
+      const toggleKanjiBtn = document.getElementById('btn-toggle-kanji');
+
+      wrongTag.classList.toggle('hidden', !wrongIds.has(word.id));
+      toggleKanjiBtn.classList.add('hidden');
+      subhintEl.textContent = '';
+
+      if (currentMode === 'cloze') {
+        modeTag.textContent = '📝 句型挖空・純假名選項';
+        instEl.textContent = '請選出填入括號內最合適的純假名單字（注意清音／濁音／半濁音）';
+        const clozeSentence = makeClozeSentence(word.sentence, word.kanji, word.kana);
+        promptEl.innerHTML = clozeSentence;
+      } else if (currentMode === 'cn2jp') {
+        modeTag.textContent = '🇹🇼→🇯🇵 中翻日・純假名辨音';
+        instEl.textContent = '請根據中文意思，選出正確的純假名讀音';
+        promptEl.textContent = word.meaning;
+      } else if (currentMode === 'jp2cn') {
+        modeTag.textContent = '🇯🇵→🇹🇼 日翻中・字義測驗';
+        instEl.textContent = '請選出這個日文單字的正確中文意思';
+        toggleKanjiBtn.classList.remove('hidden');
+        toggleKanjiBtn.textContent = showKanjiInJp2Cn ? '顯示：漢字＋假名' : '顯示：純假名';
+        if (showKanjiInJp2Cn && word.kanji !== word.kana) {
+          promptEl.innerHTML = `<span>${escapeHtml(word.kanji)}</span><span class="block text-base sm:text-lg font-medium text-indigo-500 dark:text-indigo-400 mt-1">（${escapeHtml(word.kana)}）</span>`;
+        } else {
+          promptEl.textContent = word.kana;
+        }
+      }
+
+      // Render 4 options
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = '';
+      options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.id = `opt-btn-${idx}`;
+        btn.onclick = () => selectOption(idx);
+        const fontClass = currentMode === 'jp2cn' ? '' : 'font-jp text-lg sm:text-xl';
+        btn.className = `w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 hover:border-indigo-500 dark:hover:border-indigo-400 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 transition flex items-center gap-3 font-bold ${fontClass}`;
+        btn.innerHTML = `
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-mono text-slate-600 dark:text-slate-300 shrink-0">${idx + 1}</span>
+          <span class="break-all">${escapeHtml(opt.text)}</span>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function makeClozeSentence(sentence, kanji, kana) {
+      const blankHtml = `<span class="blank-slot">（　　　）</span>`;
+      if (kanji && sentence.includes(kanji)) {
+        return escapeHtml(sentence).replace(escapeHtml(kanji), blankHtml);
+      }
+      if (kana && sentence.includes(kana)) {
+        return escapeHtml(sentence).replace(escapeHtml(kana), blankHtml);
+      }
+      // Stem fallback for conjugated verbs
+      const stem = kanji.replace(/(ます|です|な)$/, '');
+      if (stem.length >= 2 && sentence.includes(stem)) {
+        return escapeHtml(sentence).replace(escapeHtml(stem), blankHtml);
+      }
+      return `${escapeHtml(sentence)} <div class="mt-2 text-lg">${blankHtml}</div>`;
+    }
+
+    function selectOption(idx) {
+      if (isAnswered || !currentQuestion) return;
+      isAnswered = true;
+
+      const { word, options } = currentQuestion;
+      const chosen = options[idx];
+      const isCorrect = chosen.isCorrect;
+
+      stats.answered++;
+      if (isCorrect) {
+        stats.correct++;
+        if (wrongIds.has(word.id)) {
+          wrongIds.delete(word.id);
+          saveWrong();
+        }
+      } else {
+        wrongIds.add(word.id);
+        saveWrong();
+      }
+      updateStatsUI();
+
+      // Style option buttons
+      options.forEach((opt, i) => {
+        const btn = document.getElementById(`opt-btn-${i}`);
+        btn.disabled = true;
+        btn.classList.remove('hover:border-indigo-500', 'dark:hover:border-indigo-400');
+        if (opt.isCorrect) {
+          btn.classList.remove('border-slate-200', 'dark:border-slate-800');
+          btn.classList.add('border-emerald-500', 'bg-emerald-500/15', 'text-emerald-700', 'dark:text-emerald-300');
+        } else if (i === idx && !isCorrect) {
+          btn.classList.remove('border-slate-200', 'dark:border-slate-800');
+          btn.classList.add('border-rose-500', 'bg-rose-500/15', 'text-rose-700', 'dark:text-rose-300');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      // Fill cloze blank if applicable
+      if (currentMode === 'cloze') {
+        const slot = document.querySelector('.blank-slot');
+        if (slot) slot.textContent = word.kana;
+      }
+
+      // Show Feedback Panel
+      const fbPanel = document.getElementById('feedback-panel');
+      fbPanel.classList.remove('hidden', 'border-emerald-500/40', 'bg-emerald-500/10', 'border-rose-500/40', 'bg-rose-500/10');
+      if (isCorrect) {
+        fbPanel.classList.add('border-emerald-500/40', 'bg-emerald-500/10');
+        document.getElementById('fb-icon').textContent = '✅';
+        document.getElementById('fb-status').textContent = '答對了！已精準辨識';
+      } else {
+        fbPanel.classList.add('border-rose-500/40', 'bg-rose-500/10');
+        document.getElementById('fb-icon').textContent = '❌';
+        document.getElementById('fb-status').textContent = '答錯了，已自動加入錯題本';
+      }
+
+      document.getElementById('fb-kanji').textContent = word.kanji;
+      document.getElementById('fb-kana').textContent = word.kanji !== word.kana ? `（${word.kana}）` : '';
+      document.getElementById('fb-meaning').textContent = word.meaning;
+
+      const sentenceBox = document.getElementById('fb-sentence-box');
+      if (word.sentence && word.sentence.trim()) {
+        sentenceBox.classList.remove('hidden');
+        document.getElementById('fb-sentence').textContent = word.sentence;
+        document.getElementById('fb-translation').textContent = word.translation || '';
+      } else {
+        sentenceBox.classList.add('hidden');
+      }
+    }
+
+    // ==================== MODE & UI CONTROLS ====================
+    function setQuizMode(mode) {
+      currentMode = mode;
+      const modes = ['cloze', 'cn2jp', 'jp2cn'];
+      modes.forEach(m => {
+        const btn = document.getElementById(`mode-${m}`);
+        if (m === mode) {
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm';
+        } else {
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        }
+      });
+      nextQuestion();
+    }
+
+    function setScope(scope) {
+      currentScope = scope;
+      const allBtn = document.getElementById('scope-all');
+      const wrongBtn = document.getElementById('scope-wrong');
+      if (scope === 'all') {
+        allBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
+        wrongBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-rose-500/20 transition flex items-center gap-1.5';
+      } else {
+        wrongBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white transition flex items-center gap-1.5';
+        allBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-500/20 transition';
+      }
+      nextQuestion();
+    }
+
+    function toggleJpDisplay() {
+      showKanjiInJp2Cn = !showKanjiInJp2Cn;
+      if (currentQuestion && !isAnswered) {
+        renderQuestionUI();
+      }
+    }
+
+    function switchTab(tab) {
+      const quizSec = document.getElementById('section-quiz');
+      const bankSec = document.getElementById('section-bank');
+      const quizBtn = document.getElementById('tab-quiz');
+      const bankBtn = document.getElementById('tab-bank');
+
+      if (tab === 'quiz') {
+        quizSec.classList.remove('hidden');
+        bankSec.classList.add('hidden');
+        quizBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white shadow-sm transition';
+        bankBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition flex items-center gap-1.5';
+        nextQuestion();
+      } else {
+        bankSec.classList.remove('hidden');
+        quizSec.classList.add('hidden');
+        bankBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1.5';
+        quizBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition';
+        renderBankTable();
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function updateStatsUI() {
+      document.getElementById('badge-total').textContent = vocabBank.length;
+      document.getElementById('stat-total').textContent = vocabBank.length;
+      document.getElementById('badge-wrong').textContent = wrongIds.size;
+      document.getElementById('stat-answered').textContent = stats.answered;
+      const acc = stats.answered === 0 ? '--%' : `${Math.round((stats.correct / stats.answered) * 100)}%`;
+      document.getElementById('stat-accuracy').textContent = acc;
+    }
+
+    // ==================== TEXT-TO-SPEECH (TTS) ====================
+    function speakJapanese(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('此瀏覽器不支援日文語音朗讀');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ja-JP';
+      utter.rate = speechRate;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleSpeechRate() {
+      speechRate = speechRate === 1.0 ? 0.75 : 1.0;
+      document.getElementById('btn-rate').textContent = `語速 ${speechRate.toFixed(2).replace('.00', '.0')}x`;
+    }
+
+    function speakCurrentQuestion() {
+      if (!currentQuestion) return;
+      const { word } = currentQuestion;
+      if (currentMode === 'cloze' && word.sentence) {
+        // Read sentence with pause at blank
+        const clean = word.sentence.replace(word.kanji, '、なに、').replace(word.kana, '、なに、');
+        speakJapanese(clean);
+      } else {
+        speakJapanese(word.kana);
+      }
+    }
+
+    function speakAnswerWord() {
+      if (!currentQuestion) return;
+      const { word } = currentQuestion;
+      const text = word.sentence ? `${word.kana}。${word.sentence}` : word.kana;
+      speakJapanese(text);
+    }
+
+    // ==================== IMPORT / EXPORT / BANK MANAGEMENT ====================
+    function parseLinesToWords(rawText) {
+      const lines = rawText.split(/?
+/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+
+      for (const line of lines) {
+        // Skip header row if user pasted column titles
+        if (/^(漢字|日文|單字|kanji)/i.test(line)) continue;
+
+        // Support comma, Chinese comma, or tab delimiters
+        const parts = line.split(/[	,，]/).map(p => p.trim());
+        if (parts.length >= 3 && parts[0] && parts[1] && parts[2]) {
+          parsed.push({
+            id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            kanji: parts[0],
+            kana: parts[1],
+            meaning: parts[2],
+            sentence: parts[3] || '',
+            translation: parts[4] || ''
+          });
+        }
+      }
+      return parsed;
+    }
+
+    function applyImportedWords(newWords) {
+      if (newWords.length === 0) {
+        showToast('⚠️ 無法解析資料，請確認每行至少有 3 個欄位（漢字,純假名,中文）');
+        return;
+      }
+      const mode = document.querySelector('input[name="import-mode"]:checked').value;
+      if (mode === 'replace') {
+        vocabBank = newWords;
+        wrongIds.clear();
+        saveWrong();
+      } else {
+        vocabBank = [...vocabBank, ...newWords];
+      }
+      saveBank();
+      showToast(`✅ 成功匯入 ${newWords.length} 筆單字！`);
+    }
+
+    function importFromTextarea() {
+      const raw = document.getElementById('paste-area').value;
+      const parsed = parseLinesToWords(raw);
+      applyImportedWords(parsed);
+      if (parsed.length > 0) document.getElementById('paste-area').value = '';
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const parsed = parseLinesToWords(e.target.result);
+        applyImportedWords(parsed);
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    // Drag & Drop support
+    const dropZone = document.getElementById('drop-zone');
+    dropZone.addEventListener('dragover', e => {
+      e.preventDefault();
+      dropZone.classList.add('border-indigo-500');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-indigo-500');
+    });
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('border-indigo-500');
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = ev => applyImportedWords(parseLinesToWords(ev.target.result));
+        reader.readAsText(file, 'UTF-8');
+      }
+    });
+
+    function addSingleWord() {
+      const kanji = document.getElementById('add-kanji').value.trim();
+      const kana = document.getElementById('add-kana').value.trim();
+      const meaning = document.getElementById('add-meaning').value.trim();
+      const sentence = document.getElementById('add-sentence').value.trim();
+      const translation = document.getElementById('add-translation').value.trim();
+
+      if (!kanji || !kana || !meaning) {
+        showToast('⚠️ 請至少填寫「漢字寫法、純假名讀音、中文釋義」三欄');
+        return;
+      }
+
+      vocabBank.unshift({
+        id: 'w_' + Date.now(),
+        kanji,
+        kana,
+        meaning,
+        sentence,
+        translation
+      });
+      saveBank();
+
+      ['add-kanji', 'add-kana', 'add-meaning', 'add-sentence', 'add-translation'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      showToast(`✅ 已新增「${kanji}」至題庫`);
+    }
+
+    function deleteWord(id) {
+      vocabBank = vocabBank.filter(w => w.id !== id);
+      wrongIds.delete(id);
+      saveWrong();
+      saveBank();
+    }
+
+    function clearAllBank() {
+      if (!confirm('確定要清空全部題庫與錯題紀錄嗎？')) return;
+      vocabBank = [];
+      wrongIds.clear();
+      saveWrong();
+      saveBank();
+      showToast('已清空所有題庫資料');
+    }
+
+    function loadSampleBank() {
+      vocabBank = [...SAMPLE_WORDS];
+      wrongIds.clear();
+      saveWrong();
+      saveBank();
+      showToast('✅ 已載入 10 筆 JLPT N4 示範題庫');
+    }
+
+    function exportBankTxt() {
+      if (vocabBank.length === 0) {
+        showToast('目前題庫是空的，無資料可匯出');
+        return;
+      }
+      const lines = vocabBank.map(w =>
+        w.sentence
+          ? `${w.kanji},${w.kana},${w.meaning},${w.sentence},${w.translation || ''}`
+          : `${w.kanji},${w.kana},${w.meaning}`
+      );
+      const blob = new Blob([lines.join('
+')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'japanese_vocab_bank.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copyAiPrompt() {
+      const promptText = `請幫我將以下日文單字整理成 CSV 格式（每行一筆，不要加標題列，欄位之間用半形逗號分隔，句子內部不要使用半形逗號）：
+欄位順序：漢字或日文寫法,純假名讀音,中文意思,自然日文例句(務必包含該單字原形),例句繁體中文翻譯
+
+範例格式：
+発表会,はっぴょうかい,發表會,来週、大学の発表会があります。,下週大學有發表會。
+
+我的單字清單如下：
+（在此貼上你的單字）`;
+      navigator.clipboard.writeText(promptText).then(() => {
+        showToast('✨ 已複製 AI 造句提示詞，貼給 AI 即可批次產生句型挖空題庫！');
+      });
+    }
+
+    function renderBankTable() {
+      document.getElementById('list-count').textContent = vocabBank.length;
+      const tbody = document.getElementById('vocab-table-body');
+      if (vocabBank.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">尚無單字資料，請從上方匯入或新增</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = vocabBank.map(w => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="py-2.5 px-3 font-jp font-bold">${escapeHtml(w.kanji)}</td>
+          <td class="py-2.5 px-3 font-jp text-indigo-600 dark:text-indigo-400">${escapeHtml(w.kana)}</td>
+          <td class="py-2.5 px-3">${escapeHtml(w.meaning)}</td>
+          <td class="py-2.5 px-3 hidden sm:table-cell">
+            ${w.sentence
+              ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-bold">含挖空例句</span>`
+              : `<span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-500 text-xs">純單字</span>`}
+          </td>
+          <td class="py-2.5 px-3 text-right">
+            <button onclick="deleteWord('${w.id}')" class="text-rose-500 hover:underline text-xs font-bold">刪除</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== UTILITIES & KEYBOARD ====================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+      if (['1', '2', '3', '4'].includes(e.key) && !isAnswered) {
+        selectOption(parseInt(e.key, 10) - 1);
+      } else if (e.key === 'Enter' && isAnswered) {
+        nextQuestion();
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
